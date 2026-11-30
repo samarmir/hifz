@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101a18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Qur’an – Memorisation</title>
+<style>
+:root{
+ color-scheme:dark;
+ --bg:#101a18;
+ --panel:#1b2925;
+ --line:#33443d;
+ --ink:#f4f0e5;
+ --muted:#aab8ae;
+ --accent:#c8aa70;
+ --cover:#42534b;
+ --cover-line:#738276;
+ --cover-ink:#e2e6dd;
+ --revealed-border:#756744;
+ --btn-bg:#243530;
+ --input-bg:#131f1c;
+ --track-bg:#35443e;
+ --num-line:#6d765f;
+ --primary-ink:#101a18;
+ --ar-scale:1;
+}
+:root[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f5f7f4;
+ --panel:#ffffff;
+ --line:#cfd8d0;
+ --ink:#17211b;
+ --muted:#56655c;
+ --accent:#1f6f4a;
+ --cover:#dce5de;
+ --cover-line:#9fb0a3;
+ --cover-ink:#17211b;
+ --revealed-border:#1f6f4a;
+ --btn-bg:#eef3ef;
+ --input-bg:#f8faf8;
+ --track-bg:#dce4de;
+ --num-line:#7e9184;
+ --primary-ink:#ffffff;
+}
+:root[data-theme="pakistan"]{
+ color-scheme:dark;
+ --bg:#00401A;
+ --panel:#005222;
+ --line:#297347;
+ --ink:#ffffff;
+ --muted:#d6ece0;
+ --accent:#ffffff;
+ --cover:#00682b;
+ --cover-line:#78b891;
+ --cover-ink:#ffffff;
+ --revealed-border:#ffffff;
+ --btn-bg:#005e27;
+ --input-bg:#003315;
+ --track-bg:#002b11;
+ --num-line:#8cc4a2;
+ --primary-ink:#00401A;
+}
+:root[data-theme="ai-day"]{
+ color-scheme:light;
+ --bg:#EBF0E8;
+ --panel:#DFE7DB;
+ --line:#b9c7b4;
+ --ink:#1C2620;
+ --muted:#49594f;
+ --accent:#9c7a16;
+ --cover:#c7d3c2;
+ --cover-line:#8fa189;
+ --cover-ink:#1C2620;
+ --revealed-border:#b89426;
+ --btn-bg:#d3dec9;
+ --input-bg:#f2f6f0;
+ --track-bg:#c6d2c1;
+ --num-line:#7b8c76;
+ --primary-ink:#1C2620;
+}
+:root[data-theme="ai-night"]{
+ color-scheme:dark;
+ --bg:#18201C;
+ --panel:#222D27;
+ --line:#38473f;
+ --ink:#E2E8DF;
+ --muted:#a3b2a5;
+ --accent:#D98272;
+ --cover:#2d3b34;
+ --cover-line:#55695e;
+ --cover-ink:#E2E8DF;
+ --revealed-border:#D98272;
+ --btn-bg:#2a3730;
+ --input-bg:#121815;
+ --track-bg:#2e3b34;
+ --num-line:#63756a;
+ --primary-ink:#18201C;
+}
+
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--ink);
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+ padding:calc(10px + env(safe-area-inset-top)) 10px calc(32px + env(safe-area-inset-bottom));
+}
+main{max-width:820px;margin:auto}
+.top{text-align:center;margin:2px 0 10px}
+.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.top h1{font-family:Georgia,serif;font-weight:500;font-size:25px;margin:2px 0}
+.subtitle{color:var(--muted);font-size:12px}
+
+.controls{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center;margin:10px 0}
+.controls button,.controls select{
+ border:1px solid var(--line);
+ background:var(--panel);
+ color:var(--ink);
+ padding:7px 10px;
+ border-radius:9px;
+ font-size:13px;
+ line-height:1.1;
+ cursor:pointer;
+ font-family:inherit;
+}
+.controls button.active{border-color:var(--accent);color:var(--accent);font-weight:600}
+.font-group{display:inline-flex;align-items:center;gap:4px}
+.font-group button{padding:7px 10px}
+.font-size-val{font-size:12px;color:var(--muted);min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+
+.progress-wrap{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:10px;
+ padding:8px 12px;
+ margin-bottom:10px;
+}
+.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:6px}
+.track{height:4px;border-radius:8px;background:var(--track-bg);overflow:hidden}
+.bar{height:100%;width:0;background:var(--accent);transition:width .15s}
+
+.empty-state{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:18px 14px;
+ text-align:center;
+ margin:10px 0;
+}
+.empty-state p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.5}
+.empty-state button{
+ border:1px solid var(--accent);
+ background:var(--accent);
+ color:var(--primary-ink);
+ padding:9px 14px;
+ border-radius:9px;
+ font-size:13px;
+ font-weight:600;
+ cursor:pointer;
+}
+
+.ayah{
+ position:relative;
+ display:flex;
+ align-items:center;
+ gap:9px;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:10px;
+ margin:6px 0;
+ min-height:54px;
+ padding:8px 10px;
+ overflow:hidden;
+}
+.num{
+ position:relative;
+ z-index:3;
+ flex:0 0 28px;
+ align-self:flex-start;
+ width:28px;
+ height:28px;
+ border:1px solid var(--num-line);
+ background:var(--btn-bg);
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ color:var(--accent);
+ font-size:11px;
+ font-weight:600;
+ font-variant-numeric:tabular-nums;
+ margin-top:3px;
+ padding:0;
+ cursor:pointer;
+ font-family:inherit;
+}
+.num.is-toggled{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+
+.verse-box{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:36px}
+.arabic-area{position:relative;flex:1;min-width:0;display:flex;align-items:center;min-height:36px}
+.arabic{
+ width:100%;
+ direction:rtl;
+ text-align:right;
+ font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;
+ font-size:calc(clamp(23px,5.2vw,32px) * var(--ar-scale));
+ line-height:1.65;
+ word-spacing:2px;
+ unicode-bidi:plaintext;
+}
+.extra-text{
+ width:100%;
+ direction:ltr;
+ text-align:left;
+ font-size:calc(15px * var(--ar-scale));
+ line-height:1.45;
+}
+.extra-text[contenteditable="true"]{outline:1px dashed var(--num-line);border-radius:6px;padding:3px 6px}
+.edit-actions{display:flex;gap:4px;flex:0 0 auto;position:relative;z-index:3}
+.edit-btn{
+ border:1px solid var(--line);
+ background:var(--btn-bg);
+ color:var(--muted);
+ border-radius:7px;
+ padding:4px 8px;
+ font-size:11px;
+ cursor:pointer;
+}
+
+.cover{
+ position:absolute;
+ z-index:2;
+ top:0;
+ bottom:0;
+ left:0;
+ width:100%;
+ min-width:16px;
+ background:var(--cover);
+ border:1px solid var(--cover-line);
+ border-radius:7px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:var(--cover-ink);
+ font-size:17px;
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+ cursor:ew-resize;
+ overflow:hidden;
+}
+.cover.ltr-cover{left:auto;right:0}
+.cover span{pointer-events:none;white-space:nowrap;line-height:1}
+.cover.hidden-by-toggle{display:none}
+.ayah.revealed{border-color:var(--revealed-border)}
+
+.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:16px;line-height:1.5}
+
+/* Compact Setup view */
+.setup-panel{
+ display:none;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:13px 12px;
+ margin-top:8px;
+}
+.setup-panel.open{display:block}
+.setup-panel h2{margin:0 0 4px;font-size:17px;font-weight:600;color:var(--accent)}
+.setup-desc{margin:0 0 11px;color:var(--muted);font-size:12px;line-height:1.4}
+.setup-grid{display:grid;grid-template-columns:84px 1fr 1fr;gap:8px;margin-bottom:8px}
+.setup-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:480px){
+ .setup-grid{grid-template-columns:76px 1fr}
+ .setup-grid .span-mob{grid-column:1 / -1}
+ .setup-grid-2{grid-template-columns:1fr}
+}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.field label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.field input,.field textarea{
+ width:100%;
+ background:var(--input-bg);
+ border:1px solid var(--line);
+ border-radius:8px;
+ color:var(--ink);
+ padding:8px 10px;
+ font-family:inherit;
+ font-size:14px;
+}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field textarea{min-height:105px;line-height:1.45;resize:vertical}
+.field textarea.ar-input{direction:rtl;text-align:right;font-family:"Noto Naskh Arabic","Amiri",serif;font-size:18px;line-height:1.65}
+.line-count{font-size:11px;color:var(--accent);font-variant-numeric:tabular-nums}
+.setup-status{
+ font-size:12px;
+ margin:6px 0 10px;
+ padding:8px 10px;
+ border-radius:8px;
+ background:var(--input-bg);
+ border:1px solid var(--line);
+ color:var(--muted);
+}
+.setup-status.warn{border-color:#a86c44;color:#f2b880}
+.setup-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.setup-actions button{
+ border:1px solid var(--line);
+ background:var(--btn-bg);
+ color:var(--ink);
+ padding:9px 13px;
+ border-radius:9px;
+ font-size:13px;
+ cursor:pointer;
+}
+.setup-actions button.primary{
+ border-color:var(--accent);
+ background:var(--accent);
+ color:var(--primary-ink);
+ font-weight:600;
+}
+.io-box{
+ border-top:1px solid var(--line);
+ padding-top:11px;
+ margin-top:6px;
+}
+.io-title{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 8px}
+
+@media(min-width:600px){
+ body{padding-top:20px}
+ .ayah{padding:10px 14px}
+ .arabic{font-size:calc(34px * var(--ar-scale))}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="eyebrow" id="surahEyebrow">Qur’an memorisation practice</div>
+ <h1 id="surahTitleAr">القرآن الكريم</h1>
+ <div class="subtitle" id="surahSubtitle">No surah configured yet · 0 ayat</div>
+</header>
+
+<div class="controls" id="practiceControls">
+ <button id="modeAr" class="active" type="button">Arabic</button>
+ <button id="modeTr" type="button">Transliteration</button>
+ <button id="modeEn" type="button">English</button>
+ <button id="reset" type="button">Reset all</button>
+ <button id="revealAll" type="button">Reveal all</button>
+ <div class="font-group"><button id="fontSmaller" type="button">-</button><span id="fontSizeLabel" class="font-size-val">100%</span><button id="fontBigger" type="button">+</button></div>
+ <select id="themeSelect" aria-label="Theme">
+  <option value="dark">Dark Green</option>
+  <option value="light">Light</option>
+  <option value="pakistan">Pakistani</option>
+  <option value="ai-day">AI Day Mode</option>
+  <option value="ai-night">AI Night Mode</option>
+ </select>
+ <button id="openSetup" type="button">Setup</button>
+</div>
+
+<div id="practiceView">
+ <section class="progress-wrap" aria-live="polite">
+  <div class="progress-label"><span>Memorised</span><span id="count">0 / 0</span></div>
+  <div class="track"><div class="bar" id="bar"></div></div>
+ </section>
+ <div class="empty-state" id="emptyState">
+  <p>Ingen surah er indsat endnu. Åbn Setup for at udfylde surah-oplysninger og copy-paste arabisk tekst, translitteration og engelsk oversættelse.</p>
+  <button id="openSetupFromEmpty" type="button">Open Setup</button>
+ </div>
+ <section id="verses" aria-label="Surah ayat"></section>
+</div>
+
+<section class="setup-panel" id="setupView" aria-label="Surah setup">
+ <h2>Surah Setup</h2>
+ <p class="setup-desc">Indsæt ét vers pr. linje i hvert felt nedenfor. Tomme linjer ignoreres automatisk.</p>
+ <div class="setup-grid">
+  <div class="field"><label for="inNumber">Surah #</label><input id="inNumber" type="text" placeholder="80"></div>
+  <div class="field"><label for="inTitleAr">Arabic title</label><input id="inTitleAr" type="text" dir="rtl" placeholder="سُورَةُ عَبَسَ"></div>
+  <div class="field span-mob"><label for="inTitleEn">Surah name</label><input id="inTitleEn" type="text" placeholder="Surah name"></div>
+ </div>
+ <div class="setup-grid-2">
+  <div class="field">
+   <label for="inAyahCount"><span>Total ayat</span><span class="line-count" id="ayahCountDisplay">0</span></label>
+   <input id="inAyahCount" type="number" min="0" step="1" placeholder="0">
+  </div>
+  <div class="field">
+   <label for="inMemorised"><span>Memorised up to ayah (1–X)</span><span class="line-count" id="memHint">0 / 0</span></label>
+   <input id="inMemorised" type="number" min="0" step="1" placeholder="0">
+  </div>
+ </div>
+ <div class="field">
+  <label for="inAr"><span>Arabic ayat (1 per line)</span><span class="line-count" id="cntAr">0 lines</span></label>
+  <textarea id="inAr" class="ar-input" placeholder="Paste Arabic verses here..."></textarea>
+ </div>
+ <div class="field">
+  <label for="inTr"><span>Transliteration (1 per line)</span><span class="line-count" id="cntTr">0 lines</span></label>
+  <textarea id="inTr" placeholder="Paste transliteration here..."></textarea>
+ </div>
+ <div class="field">
+  <label for="inEn"><span>English translation (1 per line)</span><span class="line-count" id="cntEn">0 lines</span></label>
+  <textarea id="inEn" placeholder="Paste English translation here..."></textarea>
+ </div>
+ <div class="setup-status" id="setupStatus">Enter verses to begin.</div>
+ <div class="setup-actions">
+  <button id="saveSetup" class="primary" type="button">Save &amp; apply</button>
+  <button id="cancelSetup" type="button">Cancel</button>
+  <button id="clearSetup" type="button">Clear surah</button>
+ </div>
+
+ <div class="io-box">
+  <p class="io-title">Backup &amp; Restore (JSON)</p>
+  <div class="setup-actions" style="margin-bottom:0">
+   <button id="exportJson" type="button">Export JSON</button>
+   <button id="importJsonBtn" type="button">Import JSON</button>
+   <input id="importJsonFile" type="file" accept="application/json,.json" style="display:none">
+  </div>
+ </div>
+</section>
+
+<p class="footer">Made with Gemini · v1.15.1<br>Your surah, memorisation progress and settings are saved locally in this browser.</p>
+</main>
+<script>
+const EMPTY_SURAH = {
+ number: '',
+ titleAr: '',
+ titleEn: '',
+ ayahCount: 0,
+ ar: [],
+ tr: [],
+ en: []
+};
+
+const SURAH_CONFIG_KEY = 'hifz-surah-config-v115';
+const STUDY_STATE_KEY = 'hifz-study-state-v115';
+const THEME_KEY = 'hifz-theme-v1';
+
+const THEME_COLORS = {
+ dark: '#101a18',
+ light: '#f5f7f4',
+ pakistan: '#00401A',
+ 'ai-day': '#EBF0E8',
+ 'ai-night': '#18201C'
+};
+
+function loadTheme(){
+ try{
+  const t = localStorage.getItem(THEME_KEY);
+  if(['dark','light','pakistan','ai-day','ai-night'].includes(t)) return t;
+ }catch(e){}
+ return 'dark';
+}
+let currentTheme = loadTheme();
+function applyTheme(t){
+ currentTheme = ['dark','light','pakistan','ai-day','ai-night'].includes(t) ? t : 'dark';
+ if(currentTheme === 'dark') document.documentElement.removeAttribute('data-theme');
+ else document.documentElement.setAttribute('data-theme', currentTheme);
+
+ const sel = document.getElementById('themeSelect');
+ if(sel) sel.value = currentTheme;
+
+ const metaTheme = document.querySelector('meta[name="theme-color"]');
+ if(metaTheme) metaTheme.setAttribute('content', THEME_COLORS[currentTheme] || '#101a18');
+
+ try{localStorage.setItem(THEME_KEY, currentTheme)}catch(e){}
+}
+
+function cloneEmptySurah(){
+ return JSON.parse(JSON.stringify(EMPTY_SURAH));
+}
+
+function loadSurahConfig(){
+ try{
+  const raw = JSON.parse(localStorage.getItem(SURAH_CONFIG_KEY) || 'null');
+  if(raw && typeof raw === 'object' && Array.isArray(raw.ar)){
+   const countNum = parseInt(raw.ayahCount, 10);
+   return {
+    number: String(raw.number ?? ''),
+    titleAr: String(raw.titleAr ?? ''),
+    titleEn: String(raw.titleEn ?? ''),
+    ayahCount: Number.isFinite(countNum) && countNum >= 0 ? countNum : raw.ar.length,
+    ar: raw.ar.map(String),
+    tr: Array.isArray(raw.tr) ? raw.tr.map(String) : [],
+    en: Array.isArray(raw.en) ? raw.en.map(String) : []
+   };
+  }
+ }catch(e){}
+ return cloneEmptySurah();
+}
+
+let currentSurah = loadSurahConfig();
+let surahData = currentSurah.ar;
+let transliterationData = currentSurah.tr;
+let englishData = currentSurah.en;
+
+let viewMode = 'ar';
+const tabScales = {ar:1, tr:1, en:1};
+let memorisedUpTo = 0;
+let revealProgress = {ar:{}, tr:{}, en:{}};
+let trEdits = {};
+
+function loadStudyState(){
+ try{
+  const raw = JSON.parse(localStorage.getItem(STUDY_STATE_KEY) || 'null');
+  if(raw && typeof raw === 'object'){
+   if(['ar','tr','en'].includes(raw.viewMode)) viewMode = raw.viewMode;
+   if(raw.tabScales && typeof raw.tabScales === 'object'){
+    if(typeof raw.tabScales.ar === 'number') tabScales.ar = raw.tabScales.ar;
+    if(typeof raw.tabScales.tr === 'number') tabScales.tr = raw.tabScales.tr;
+    if(typeof raw.tabScales.en === 'number') tabScales.en = raw.tabScales.en;
+   }
+   if(typeof raw.memorisedUpTo === 'number' || typeof raw.memorisedUpTo === 'string'){
+    memorisedUpTo = Math.max(0, parseInt(raw.memorisedUpTo, 10) || 0);
+   }
+   if(raw.revealProgress && typeof raw.revealProgress === 'object'){
+    revealProgress = {
+     ar: raw.revealProgress.ar || {},
+     tr: raw.revealProgress.tr || {},
+     en: raw.revealProgress.en || {}
+    };
+   }
+   if(raw.trEdits && typeof raw.trEdits === 'object'){
+    trEdits = raw.trEdits;
+   }
+  }
+ }catch(e){}
+}
+loadStudyState();
+
+function persistAll(){
+ try{
+  localStorage.setItem(SURAH_CONFIG_KEY, JSON.stringify({
+   number: currentSurah.number,
+   titleAr: currentSurah.titleAr,
+   titleEn: currentSurah.titleEn,
+   ayahCount: currentSurah.ayahCount,
+   ar: surahData,
+   tr: transliterationData,
+   en: englishData
+  }));
+  localStorage.setItem(STUDY_STATE_KEY, JSON.stringify({
+   viewMode,
+   tabScales,
+   memorisedUpTo,
+   revealProgress,
+   trEdits
+  }));
+ }catch(e){}
+}
+
+// Temporary per-tab toggle state (excluded from JSON & persistence)
+const toggledMap = {ar:{}, tr:{}, en:{}};
+function modeToggled(){if(!toggledMap[viewMode]) toggledMap[viewMode] = {}; return toggledMap[viewMode];}
+function modeReveal(){if(!revealProgress[viewMode]) revealProgress[viewMode] = {}; return revealProgress[viewMode];}
+
+const root = document.getElementById('verses');
+const emptyStateEl = document.getElementById('emptyState');
+
+function updateHeader(){
+ const total = surahData.length;
+ const displayCount = total > 0 ? (currentSurah.ayahCount || total) : (currentSurah.ayahCount || 0);
+ const numPart = currentSurah.number.trim() ? ` · ${currentSurah.number.trim()}` : '';
+ document.getElementById('surahEyebrow').textContent = `Qur’an memorisation practice${numPart}`;
+ document.getElementById('surahTitleAr').textContent = currentSurah.titleAr.trim() || 'القرآن الكريم';
+ const namePart = currentSurah.titleEn.trim() || (total > 0 ? 'Surah' : 'No surah configured yet');
+ document.getElementById('surahSubtitle').textContent = `${namePart} · ${displayCount} ayat`;
+ document.title = currentSurah.titleEn.trim() ? `${currentSurah.titleEn.trim()} – Memorisation` : 'Qur’an – Memorisation';
+}
+
+function updateProgress(){
+ const total = surahData.length;
+ const done = Math.max(0, Math.min(total, parseInt(memorisedUpTo, 10) || 0));
+ document.getElementById('count').textContent = `${done} / ${total}`;
+ document.getElementById('bar').style.width = `${total ? (done / total) * 100 : 0}%`;
+ persistAll();
+}
+
+function applyRowVisualState(row, i, fraction){
+ const cover = row.querySelector('.cover');
+ const numBtn = row.querySelector('.num');
+ const isToggledOpen = Boolean(modeToggled()[i]);
+ const p = Math.max(0, Math.min(1, fraction));
+ cover.style.width = `${(1 - p) * 100}%`;
+ cover.classList.toggle('hidden-by-toggle', isToggledOpen);
+ if(numBtn) numBtn.classList.toggle('is-toggled', isToggledOpen);
+ row.classList.toggle('revealed', p >= 1 || isToggledOpen);
+}
+
+function render(){
+ updateHeader();
+ root.innerHTML = '';
+ if(surahData.length === 0){
+  emptyStateEl.style.display = 'block';
+  updateProgress();
+  return;
+ }
+ emptyStateEl.style.display = 'none';
+
+ const cur = modeReveal();
+ const isLtr = viewMode !== 'ar';
+ surahData.forEach((verse, i)=>{
+  const row = document.createElement('article');
+  row.className = 'ayah';
+  row.dataset.index = i;
+
+  const num = document.createElement('button');
+  num.type = 'button';
+  num.className = 'num';
+  num.textContent = i + 1;
+  num.title = 'Toggle reveal/hide';
+  num.addEventListener('click', e=>{
+   e.stopPropagation();
+   const tMap = modeToggled();
+   tMap[i] = !tMap[i];
+   const curFrac = Math.max(0, Math.min(1, Number(cur[i]) || 0));
+   applyRowVisualState(row, i, curFrac);
+  });
+
+  const verseBox = document.createElement('div');
+  verseBox.className = 'verse-box';
+  const area = document.createElement('div');
+  area.className = 'arabic-area';
+  const text = document.createElement('div');
+  if(viewMode === 'ar'){text.className = 'arabic'; text.lang = 'ar'; text.textContent = verse}
+  else if(viewMode === 'tr'){text.className = 'extra-text'; text.textContent = trEdits[i] ?? transliterationData[i] ?? ''}
+  else{text.className = 'extra-text'; text.textContent = englishData[i] ?? ''}
+
+  const cover = document.createElement('div');
+  cover.className = isLtr ? 'cover ltr-cover' : 'cover';
+  cover.innerHTML = isLtr ? '<span>&rarr;</span>' : '<span>&larr;</span>';
+  area.appendChild(text);
+  area.appendChild(cover);
+  verseBox.appendChild(area);
+
+  if(viewMode === 'tr'){
+   const actions = document.createElement('div');
+   actions.className = 'edit-actions';
+   const editBtn = document.createElement('button');
+   editBtn.type = 'button';
+   editBtn.className = 'edit-btn';
+   editBtn.textContent = 'Edit';
+   const cancelBtn = document.createElement('button');
+   cancelBtn.type = 'button';
+   cancelBtn.className = 'edit-btn';
+   cancelBtn.textContent = 'Cancel';
+   cancelBtn.style.display = 'none';
+   let originalText = '';
+
+   const stopEditing = (saveChanges)=>{
+    text.contentEditable = 'false';
+    if(saveChanges){trEdits[i] = text.textContent; persistAll()}
+    else{text.textContent = originalText}
+    editBtn.textContent = 'Edit';
+    cancelBtn.style.display = 'none';
+   };
+
+   editBtn.addEventListener('click', e=>{
+    e.stopPropagation();
+    if(text.contentEditable !== 'true'){
+     originalText = text.textContent;
+     text.contentEditable = 'true';
+     text.focus();
+     editBtn.textContent = 'Save';
+     cancelBtn.style.display = 'inline-block';
+    }else{
+     stopEditing(true);
+    }
+   });
+
+   cancelBtn.addEventListener('click', e=>{e.stopPropagation(); stopEditing(false)});
+   text.addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){e.preventDefault(); stopEditing(true)}
+    else if(e.key === 'Escape'){e.preventDefault(); stopEditing(false)}
+   });
+
+   actions.appendChild(editBtn);
+   actions.appendChild(cancelBtn);
+   verseBox.appendChild(actions);
+  }
+
+  row.appendChild(num);
+  row.appendChild(verseBox);
+  root.appendChild(row);
+
+  const fraction = Math.max(0, Math.min(1, Number(cur[i]) || 0));
+  applyRowVisualState(row, i, fraction);
+
+  let startX=0, startFraction=0, active=false, width=1;
+  cover.addEventListener('pointerdown', e=>{
+   active = true;
+   startX = e.clientX;
+   startFraction = Math.max(0, Math.min(1, Number(cur[i]) || 0));
+   width = Math.max(1, area.getBoundingClientRect().width);
+   if(cover.setPointerCapture) cover.setPointerCapture(e.pointerId);
+   e.preventDefault();
+  });
+  cover.addEventListener('pointermove', e=>{
+   if(!active) return;
+   const moved = isLtr ? (e.clientX - startX) : (startX - e.clientX);
+   const next = Math.max(0, Math.min(1, startFraction + moved / Math.max(1, width)));
+   cur[i] = next;
+   applyRowVisualState(row, i, next);
+  });
+  const end = ()=>{if(active){active = false; updateProgress()}};
+  cover.addEventListener('pointerup', end);
+  cover.addEventListener('pointercancel', end);
+  cover.addEventListener('lostpointercapture', end);
+ });
+ updateProgress();
+}
+
+const fontSizeLabel = document.getElementById('fontSizeLabel');
+function applyFontScale(){
+ const s = +(tabScales[viewMode] ?? 1).toFixed(1);
+ tabScales[viewMode] = s;
+ document.documentElement.style.setProperty('--ar-scale', s);
+ fontSizeLabel.textContent = `${Math.round(s * 100)}%`;
+ persistAll();
+}
+function setMode(m){
+ viewMode = m;
+ document.getElementById('modeAr').classList.toggle('active', m === 'ar');
+ document.getElementById('modeTr').classList.toggle('active', m === 'tr');
+ document.getElementById('modeEn').classList.toggle('active', m === 'en');
+ applyFontScale();
+ render();
+}
+document.getElementById('modeAr').addEventListener('click', ()=>setMode('ar'));
+document.getElementById('modeTr').addEventListener('click', ()=>setMode('tr'));
+document.getElementById('modeEn').addEventListener('click', ()=>setMode('en'));
+document.getElementById('fontSmaller').addEventListener('click', ()=>{if(tabScales[viewMode] > 0.8){tabScales[viewMode] -= 0.1; applyFontScale()}});
+document.getElementById('fontBigger').addEventListener('click', ()=>{if(tabScales[viewMode] < 1.8){tabScales[viewMode] += 0.1; applyFontScale()}});
+document.getElementById('reset').addEventListener('click', ()=>{revealProgress[viewMode] = {}; toggledMap[viewMode] = {}; render()});
+document.getElementById('revealAll').addEventListener('click', ()=>{const cur = modeReveal(); surahData.forEach((_, i)=>cur[i] = 1); render()});
+document.getElementById('themeSelect').addEventListener('change', e=>applyTheme(e.target.value));
+
+/* Setup logic */
+const practiceView = document.getElementById('practiceView');
+const setupView = document.getElementById('setupView');
+const inNumber = document.getElementById('inNumber');
+const inTitleAr = document.getElementById('inTitleAr');
+const inTitleEn = document.getElementById('inTitleEn');
+const inAyahCount = document.getElementById('inAyahCount');
+const inMemorised = document.getElementById('inMemorised');
+const inAr = document.getElementById('inAr');
+const inTr = document.getElementById('inTr');
+const inEn = document.getElementById('inEn');
+const setupStatus = document.getElementById('setupStatus');
+
+function parseLines(raw){
+ return raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+}
+
+let manualCountOverride = false;
+
+function updateLineStats(){
+ const cAr = parseLines(inAr.value).length;
+ const cTr = parseLines(inTr.value).length;
+ const cEn = parseLines(inEn.value).length;
+ document.getElementById('cntAr').textContent = `${cAr} lines`;
+ document.getElementById('cntTr').textContent = `${cTr} lines`;
+ document.getElementById('cntEn').textContent = `${cEn} lines`;
+
+ if(!manualCountOverride){
+  inAyahCount.value = cAr;
+ }
+ const declaredCount = Math.max(0, parseInt(inAyahCount.value || '0', 10) || cAr);
+ document.getElementById('ayahCountDisplay').textContent = `${declaredCount} ayat`;
+
+ const memVal = Math.max(0, Math.min(cAr || declaredCount, parseInt(inMemorised.value || '0', 10) || 0));
+ document.getElementById('memHint').textContent = `${memVal} / ${cAr || declaredCount}`;
+
+ if(cAr === 0){
+  setupStatus.className = 'setup-status warn';
+  setupStatus.textContent = 'Indsæt mindst 1 arabisk vers for at gemme en surah.';
+ }else if((cTr > 0 && cTr !== cAr) || (cEn > 0 && cEn !== cAr) || (declaredCount > 0 && declaredCount !== cAr)){
+  setupStatus.className = 'setup-status warn';
+  setupStatus.textContent = `Antal stemmer ikke overens: Total ayat (${declaredCount}), Arabisk (${cAr}), Translitteration (${cTr}), Engelsk (${cEn}).`;
+ }else{
+  setupStatus.className = 'setup-status';
+  setupStatus.textContent = `Klar: ${cAr} ayat · Memoriseret: ${memVal} af ${cAr}.`;
+ }
+}
+
+function toggleSetup(open){
+ if(open){
+  manualCountOverride = false;
+  inNumber.value = currentSurah.number;
+  inTitleAr.value = currentSurah.titleAr;
+  inTitleEn.value = currentSurah.titleEn;
+  inAyahCount.value = currentSurah.ayahCount || surahData.length;
+  inMemorised.value = memorisedUpTo;
+  inAr.value = surahData.join('\n');
+  inTr.value = surahData.map((_, i)=>trEdits[i] ?? transliterationData[i] ?? '').join('\n').trim();
+  inEn.value = englishData.join('\n');
+  updateLineStats();
+  practiceView.style.display = 'none';
+  setupView.classList.add('open');
+ }else{
+  setupView.classList.remove('open');
+  practiceView.style.display = 'block';
+ }
+}
+
+[inAr, inTr, inEn, inMemorised].forEach(el=>el.addEventListener('input', updateLineStats));
+inAyahCount.addEventListener('input', ()=>{
+ manualCountOverride = inAyahCount.value.trim() !== '';
+ updateLineStats();
+});
+
+document.getElementById('openSetup').addEventListener('click', ()=>toggleSetup(!setupView.classList.contains('open')));
+document.getElementById('openSetupFromEmpty').addEventListener('click', ()=>toggleSetup(true));
+document.getElementById('cancelSetup').addEventListener('click', ()=>toggleSetup(false));
+
+document.getElementById('saveSetup').addEventListener('click', ()=>{
+ const arLines = parseLines(inAr.value);
+ if(arLines.length === 0){
+  alert('Indsæt mindst ét arabisk vers.');
+  return;
+ }
+ const trLines = parseLines(inTr.value);
+ const enLines = parseLines(inEn.value);
+ const declaredCount = parseInt(inAyahCount.value, 10);
+ const finalCount = Number.isFinite(declaredCount) && declaredCount > 0 ? declaredCount : arLines.length;
+
+ if((trLines.length > 0 && trLines.length !== arLines.length) || (enLines.length > 0 && enLines.length !== arLines.length) || finalCount !== arLines.length){
+  if(!confirm(`Antallet afviger (Total ayat: ${finalCount}, Arabisk: ${arLines.length}, Translitteration: ${trLines.length}, Engelsk: ${enLines.length}). Vil du gemme alligevel?`)){
+   return;
+  }
+ }
+
+ const textChanged = JSON.stringify(arLines) !== JSON.stringify(surahData);
+ if(textChanged && (Object.keys(revealProgress.ar||{}).length + Object.keys(revealProgress.tr||{}).length + Object.keys(revealProgress.en||{}).length > 0)){
+  if(confirm('Du har ændret versene. Nulstil afsløringsfremgangen til 0 for den nye surah?')){
+   revealProgress = {ar:{}, tr:{}, en:{}};
+  }
+ }
+
+ currentSurah = {
+  number: inNumber.value.trim(),
+  titleAr: inTitleAr.value.trim(),
+  titleEn: inTitleEn.value.trim(),
+  ayahCount: finalCount,
+  ar: arLines,
+  tr: trLines,
+  en: enLines
+ };
+ surahData = currentSurah.ar;
+ transliterationData = currentSurah.tr;
+ englishData = currentSurah.en;
+ memorisedUpTo = Math.max(0, Math.min(arLines.length, parseInt(inMemorised.value || '0', 10) || 0));
+ trEdits = {};
+ toggledMap.ar = {}; toggledMap.tr = {}; toggledMap.en = {};
+ persistAll();
+ toggleSetup(false);
+ render();
+});
+
+document.getElementById('clearSetup').addEventListener('click', ()=>{
+ if(!confirm('Ryd den nuværende surah og nulstil fremgang?')) return;
+ currentSurah = cloneEmptySurah();
+ surahData = currentSurah.ar;
+ transliterationData = currentSurah.tr;
+ englishData = currentSurah.en;
+ memorisedUpTo = 0;
+ revealProgress = {ar:{}, tr:{}, en:{}};
+ trEdits = {};
+ toggledMap.ar = {}; toggledMap.tr = {}; toggledMap.en = {};
+ persistAll();
+ toggleSetup(false);
+ render();
+});
+
+/* Export & Import JSON (theme & toggle states excluded) */
+document.getElementById('exportJson').addEventListener('click', ()=>{
+ const payload = {
+  version: '1.15.1',
+  exportedAt: new Date().toISOString(),
+  surah: {
+   number: currentSurah.number,
+   titleAr: currentSurah.titleAr,
+   titleEn: currentSurah.titleEn,
+   ayahCount: currentSurah.ayahCount || surahData.length,
+   ar: surahData,
+   tr: transliterationData,
+   en: englishData
+  },
+  study: {
+   viewMode,
+   tabScales,
+   memorisedUpTo,
+   revealProgress,
+   trEdits
+  }
+ };
+ const blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ const safeNum = (currentSurah.number || 'surah').replace(/[^a-zA-Z0-9_-]/g, '');
+ a.href = url;
+ a.download = `hifz-${safeNum}-v1.15.1.json`;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ URL.revokeObjectURL(url);
+});
+
+const importJsonFile = document.getElementById('importJsonFile');
+document.getElementById('importJsonBtn').addEventListener('click', ()=>importJsonFile.click());
+importJsonFile.addEventListener('change', async e=>{
+ const file = e.target.files && e.target.files[0];
+ e.target.value = '';
+ if(!file) return;
+ try{
+  const data = JSON.parse(await file.text());
+  if(!data || typeof data !== 'object' || !data.surah || !Array.isArray(data.surah.ar)){
+   alert('JSON-filen mangler en gyldig surah-struktur.');
+   return;
+  }
+  const s = data.surah;
+  const st = (data.study && typeof data.study === 'object') ? data.study : data;
+  const parsedCount = parseInt(s.ayahCount, 10);
+
+  currentSurah = {
+   number: String(s.number ?? ''),
+   titleAr: String(s.titleAr ?? ''),
+   titleEn: String(s.titleEn ?? ''),
+   ayahCount: Number.isFinite(parsedCount) && parsedCount >= 0 ? parsedCount : s.ar.length,
+   ar: s.ar.map(String),
+   tr: Array.isArray(s.tr) ? s.tr.map(String) : [],
+   en: Array.isArray(s.en) ? s.en.map(String) : []
+  };
+  surahData = currentSurah.ar;
+  transliterationData = currentSurah.tr;
+  englishData = currentSurah.en;
+
+  if(st.tabScales && typeof st.tabScales === 'object'){
+   if(typeof st.tabScales.ar === 'number') tabScales.ar = st.tabScales.ar;
+   if(typeof st.tabScales.tr === 'number') tabScales.tr = st.tabScales.tr;
+   if(typeof st.tabScales.en === 'number') tabScales.en = st.tabScales.en;
+  }
+  memorisedUpTo = Math.max(0, Math.min(surahData.length, parseInt(st.memorisedUpTo ?? 0, 10) || 0));
+  revealProgress = (st.revealProgress && typeof st.revealProgress === 'object')
+   ? {ar: st.revealProgress.ar || {}, tr: st.revealProgress.tr || {}, en: st.revealProgress.en || {}}
+   : {ar:{}, tr:{}, en:{}};
+  trEdits = (st.trEdits && typeof st.trEdits === 'object') ? st.trEdits : {};
+
+  toggledMap.ar = {}; toggledMap.tr = {}; toggledMap.en = {};
+  const nextMode = ['ar','tr','en'].includes(st.viewMode) ? st.viewMode : 'ar';
+  persistAll();
+  setMode(nextMode);
+  toggleSetup(false);
+ }catch(err){
+  alert('Kunne ikke læse eller fortolke JSON-filen.');
+ }
+});
+
+if('serviceWorker' in navigator){
+ window.addEventListener('load', ()=>{
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+ });
+}
+
+applyTheme(currentTheme);
+applyFontScale();
+render();
+</script>
+</body>
+</html>
